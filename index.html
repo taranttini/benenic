@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Biblioteca sql.js (WebAssembly) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script src="sql-wasm.js"></script>
 
     <style>
         /* DEFINIÇÃO DE VARIÁVEIS DE CORES (TEMAS) */
@@ -34,6 +34,7 @@
             --navbar-text: #2b80ff;
             --highlight-bg: #fef08a;
             --highlight-color: #854d0e;
+            --sticky-top: 78px;
         }
 
         /* TEMA 2: Amarelo Sol / Tarde Alegre */
@@ -124,6 +125,7 @@
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
+            overflow-x: clip;
             padding-bottom: 80px;
             transition: background 0.4s ease, color 0.4s ease;
         }
@@ -200,8 +202,50 @@
             cursor: pointer;
             display: flex;
             align-items: center;
+            gap: 0;
+            transition: color 0.3s, gap 0.25s ease;
+        }
+
+        .top-navbar.scrolled .brand-title {
             gap: 8px;
-            transition: color 0.3s;
+        }
+
+        .brand-logo-scroll {
+            height: 38px;
+            width: auto;
+            max-width: 0;
+            opacity: 0;
+            transform: scale(0.75);
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+            transition: opacity 0.25s ease, transform 0.25s ease, max-width 0.25s ease;
+            pointer-events: none;
+        }
+
+        .top-navbar.scrolled .brand-logo-scroll {
+            max-width: 110px;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @media (max-width: 768px) {
+            .top-navbar {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+
+            .brand-title {
+                font-size: 1.15rem;
+                white-space: nowrap;
+            }
+
+            .brand-logo-scroll {
+                height: 28px;
+            }
+
+            .top-navbar.scrolled .brand-logo-scroll {
+                max-width: 80px;
+            }
         }
 
         .nav-actions {
@@ -349,12 +393,34 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
+        .grid-video-pref {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
         .container {
-            max-width: 1200px;
+            max-width: 1140px;
+            width: 100%;
             margin: 0 auto;
-            padding: 30px 20px;
+            padding: 26px 18px;
             position: relative;
             z-index: 1;
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1380px;
+                width: 94%;
+                padding: 30px 28px;
+            }
+        }
+
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1580px;
+                width: 94%;
+            }
         }
 
         header {
@@ -406,16 +472,262 @@
             transform: scale(1.02);
         }
 
-        .grid-leitura {
+        .grid-livros {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 25px;
+            gap: 20px;
         }
 
+        @media (min-width: 768px) {
+            .grid-livros {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px;
+            }
+        }
+
+        .grid-livros .card-conteudo.card-centro {
+            margin-bottom: 0;
+        }
+
+        .grid-capitulos-lista {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 1200px) {
+            .grid-capitulos-lista {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+
+        .grid-capitulos-lista .item-lista {
+            margin-bottom: 0;
+            gap: 12px;
+        }
+
+        .grid-leitura {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
+            --video-slot-h: 0px;
+        }
+
+        .grid-leitura .card-conteudo {
+            position: relative;
+            z-index: 1;
+            align-self: start;
+        }
+
+        .grid-leitura .trilha-capitulos {
+            position: relative;
+            z-index: 1;
+            align-self: start;
+        }
+
+        /* Layout mobile (< 992px) por modo de vídeo */
+        .grid-leitura:not(.sem-video)[data-video-modo="acima"] .video-slot {
+            grid-column: 1;
+            grid-row: 1 / 2;
+            align-self: start;
+            position: sticky;
+            top: var(--sticky-top);
+            z-index: 30;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="acima"] .card-conteudo {
+            grid-column: 1;
+            grid-row: 1 / 2;
+            margin-top: calc(var(--video-slot-h, 0px) + 18px);
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="acima"] .trilha-capitulos {
+            grid-column: 1;
+            grid-row: 2 / 3;
+            margin-top: 20px;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .card-conteudo {
+            grid-column: 1;
+            grid-row: 1 / 2;
+            margin-bottom: 20px;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .video-slot {
+            grid-column: 1;
+            grid-row: 2 / 3;
+            align-self: start;
+            position: sticky;
+            top: var(--sticky-top);
+            z-index: 30;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .trilha-capitulos {
+            grid-column: 1;
+            grid-row: 2 / 3;
+            margin-top: calc(var(--video-slot-h, 0px) + 18px);
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .card-conteudo {
+            grid-column: 1;
+            grid-row: 1 / 2;
+            margin-bottom: 20px;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .video-slot {
+            grid-column: 1;
+            grid-row: 2 / 3;
+            position: relative;
+            z-index: 30;
+            margin-bottom: 20px;
+        }
+
+        .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .trilha-capitulos {
+            grid-column: 1;
+            grid-row: 3 / 4;
+        }
+
+        .grid-leitura.sem-video .card-conteudo {
+            grid-column: 1;
+            grid-row: 1;
+            margin-bottom: 20px;
+        }
+
+        .grid-leitura.sem-video .trilha-capitulos {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        /* Layout desktop (>= 992px) */
         @media (min-width: 992px) {
             .grid-leitura {
-                grid-template-columns: 1fr 380px;
+                grid-template-columns: minmax(0, 1fr) 360px;
+                gap: 0 26px;
                 align-items: start;
+            }
+
+            .grid-leitura[data-video-modo="acima"] {
+                grid-template-columns: minmax(0, 1fr) 310px;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .card-conteudo {
+                grid-column: 1;
+                grid-row: 1 / 2;
+                margin-bottom: 0;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .video-slot {
+                grid-column: 2;
+                grid-row: 1 / 2;
+                align-self: start;
+                position: sticky;
+                top: var(--sticky-top);
+                z-index: 30;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="lateral"] .trilha-capitulos {
+                grid-column: 2;
+                grid-row: 1 / 2;
+                margin-top: calc(var(--video-slot-h, 0px) + 20px);
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="acima"] .video-slot {
+                grid-column: 1;
+                grid-row: 1 / 2;
+                align-self: start;
+                position: sticky;
+                top: var(--sticky-top);
+                z-index: 30;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="acima"] .card-conteudo {
+                grid-column: 1;
+                grid-row: 1 / 2;
+                margin-top: calc(var(--video-slot-h, 0px) + 20px);
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="acima"] .trilha-capitulos {
+                grid-column: 2;
+                grid-row: 1 / 2;
+                margin-top: 0;
+                position: sticky;
+                top: var(--sticky-top);
+                max-height: calc(100vh - var(--sticky-top) - 24px);
+                overflow-y: auto;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] {
+                grid-template-rows: auto 1fr;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .card-conteudo {
+                grid-column: 1;
+                grid-row: 1 / 3;
+                margin-bottom: 0;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .video-slot {
+                grid-column: 2;
+                grid-row: 1 / 2;
+                align-self: start;
+                position: relative;
+                z-index: 30;
+                margin-bottom: 20px;
+            }
+
+            .grid-leitura:not(.sem-video)[data-video-modo="flutuante"] .trilha-capitulos {
+                grid-column: 2;
+                grid-row: 2 / 3;
+                align-self: start;
+                margin-top: 0;
+            }
+
+            .grid-leitura.sem-video .card-conteudo {
+                grid-column: 1;
+                grid-row: 1;
+                margin-bottom: 0;
+            }
+
+            .grid-leitura.sem-video .trilha-capitulos {
+                grid-column: 2;
+                grid-row: 1;
+                position: sticky;
+                top: var(--sticky-top);
+                max-height: calc(100vh - var(--sticky-top) - 24px);
+                overflow-y: auto;
+            }
+        }
+
+        /* Layout tela grande (>= 1200px) */
+        @media (min-width: 1200px) {
+            .grid-leitura {
+                grid-template-columns: minmax(0, 1fr) 440px;
+                gap: 0 32px;
+            }
+
+            .grid-leitura[data-video-modo="acima"] {
+                grid-template-columns: minmax(0, 1fr) 350px;
+            }
+
+            .grid-leitura.sem-video {
+                grid-template-columns: minmax(0, 1fr) 380px;
+            }
+        }
+
+        /* Layout extra grande (>= 1440px) */
+        @media (min-width: 1440px) {
+            .grid-leitura {
+                grid-template-columns: minmax(0, 1fr) 500px;
+                gap: 0 36px;
+            }
+
+            .grid-leitura[data-video-modo="acima"] {
+                grid-template-columns: minmax(0, 1fr) 390px;
+            }
+
+            .grid-leitura.sem-video {
+                grid-template-columns: minmax(0, 1fr) 420px;
             }
         }
 
@@ -505,12 +817,38 @@
             font-weight: 700;
             font-size: 1.1rem;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             box-shadow: 0 6px 0 #1d4ed8, 0 10px 20px rgba(0, 0, 0, 0.15);
             transition: all 0.1s ease;
             flex-shrink: 0;
+        }
+
+        .btn-compartilhar-icone {
+            padding: 10px 14px;
+            border-radius: 18px;
+        }
+
+        .icone-compartilhar {
+            display: block;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .titulo-clicavel {
+            cursor: pointer;
+            transition: color 0.15s ease, text-decoration-color 0.15s ease;
+        }
+
+        .titulo-clicavel:hover,
+        .titulo-clicavel:focus-visible {
+            color: var(--primary-color);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            outline: none;
         }
 
         .btn-compartilhar:hover { filter: brightness(1.05); }
@@ -577,17 +915,60 @@
             font-size: 1.6rem;
         }
 
-        .sidebar-leitura {
+        .video-slot {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 14px;
+            border: 4px solid var(--card-border);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+            transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.25s ease;
+        }
+
+        .video-slot.is-stuck {
+            border-color: var(--primary-color);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
+        }
+
+        .video-slot.esta-flutuando {
+            min-height: var(--video-slot-h, 220px);
             display: flex;
+            align-items: center;
+            justify-content: center;
+            border-style: dashed;
+            box-shadow: none;
+            opacity: 0.92;
+        }
+
+        .video-placeholder-flutuante {
+            display: none;
             flex-direction: column;
-            gap: 20px;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            padding: 16px;
+            color: var(--text-box-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .video-slot.esta-flutuando .video-placeholder-flutuante {
+            display: flex;
         }
 
         .youtube-wrapper {
             width: 100%;
             position: relative;
-            transition: all 0.3s ease;
-            margin-bottom: 15px;
+            margin: 0;
+        }
+
+        /* No modo acima da música, mantém o vídeo centralizado e em altura confortável para ler a letra ao rolar */
+        .grid-leitura[data-video-modo="acima"] .video-slot .youtube-wrapper:not(.flutuante) {
+            max-width: min(100%, 720px, 65vh);
+            margin: 0 auto;
+        }
+
+        .grid-leitura[data-video-modo="acima"] .video-slot .acoes-video-container {
+            justify-content: center;
         }
 
         .youtube-container {
@@ -595,10 +976,10 @@
             width: 100%;
             padding-bottom: 56.25%;
             height: 0;
-            border-radius: 20px;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-            border: 4px solid var(--card-border);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+            border: 2px solid var(--card-border);
             background: #000;
             transition: border-color 0.4s ease;
         }
@@ -617,39 +998,56 @@
             position: fixed;
             bottom: 20px;
             right: 20px;
-            width: 320px;
-            z-index: 9999;
-            margin-bottom: 0;
-            animation: surgirFlutuante 0.3s ease;
-        }
-        
-        .youtube-wrapper.flutuante .youtube-container {
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            width: min(350px, calc(100vw - 28px));
+            z-index: 900;
+            margin: 0;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 22px;
             border: 4px solid var(--card-border);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+            animation: surgirFlutuante 0.25s ease;
         }
-        
-        .youtube-wrapper.flutuante .btn-fechar-video { 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
+
+        .youtube-wrapper.flutuante .youtube-container {
+            box-shadow: none;
+            border-radius: 14px;
+            border: 2px solid var(--card-border);
+        }
+
+        .youtube-wrapper.flutuante .btn-fechar-video {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .youtube-wrapper.flutuante .acoes-video-container {
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .youtube-wrapper.flutuante .btn-acao-video {
+            padding: 6px 8px;
+            font-size: 0.78rem;
         }
 
         .btn-fechar-video {
             display: none;
             position: absolute;
-            top: -10px;
-            right: -10px;
+            top: -12px;
+            right: -12px;
             background: #ff4d4d;
             color: white;
-            border: none;
+            border: 2px solid white;
             border-radius: 50%;
             width: 30px;
             height: 30px;
             font-weight: bold;
             cursor: pointer;
-            z-index: 10000;
+            z-index: 910;
             font-size: 0.9rem;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.28);
         }
 
         @keyframes surgirFlutuante {
@@ -657,36 +1055,105 @@
             to { transform: translateY(0); opacity: 1; }
         }
 
-        /* Botões de Ação do Vídeo */
+        .video-titulo-fixado {
+            display: none;
+            margin-top: 8px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--text-box-bg);
+            border: 2px solid var(--text-box-border);
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.4s ease, border-color 0.4s ease, color 0.3s ease;
+        }
+
+        .video-slot.is-stuck .video-titulo-fixado,
+        .youtube-wrapper.flutuante .video-titulo-fixado {
+            display: block;
+        }
+
+        .grid-leitura[data-video-modo="acima"] .video-slot.is-stuck .video-titulo-fixado {
+            text-align: center;
+        }
+
+        .youtube-wrapper.flutuante .video-titulo-fixado {
+            font-size: 0.82rem;
+            padding: 5px 10px;
+            margin-top: 6px;
+        }
+
+        /* Botões de Ação / Posição do Vídeo */
         .acoes-video-container {
             display: flex;
             gap: 8px;
-            margin-top: 8px;
+            margin-top: 10px;
             flex-wrap: wrap;
         }
 
         .btn-acao-video {
-            background: var(--primary-color);
-            color: white;
-            border: none;
+            flex: 1 1 auto;
+            background: var(--text-box-bg);
+            color: var(--text-box-color);
+            border: 2px solid var(--text-box-border);
             border-radius: 12px;
-            padding: 8px 14px;
-            font-size: 0.9rem;
+            padding: 8px 10px;
+            font-size: 0.86rem;
             font-family: inherit;
             cursor: pointer;
             font-weight: 600;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            display: inline-block;
-            transition: transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+            transition: all 0.15s ease;
         }
 
         .btn-acao-video:hover {
-            filter: brightness(1.1);
-            transform: scale(1.02);
+            border-color: var(--primary-color);
+            filter: brightness(1.04);
         }
 
-        .youtube-wrapper.fixo-relative .btn-ativar-flutuante {
-            display: inline-block;
+        .btn-acao-video.ativo-modo {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-hover);
+            box-shadow: 0 3px 0 var(--primary-hover);
+        }
+
+        @media (max-width: 768px) {
+            .card-conteudo {
+                padding: 22px 18px;
+            }
+
+            .letra-caixa {
+                padding: 20px 16px;
+            }
+
+            .letra-formatada {
+                font-size: 1.25rem;
+                line-height: 1.9;
+            }
+
+            .barra-top-acoes {
+                flex-wrap: wrap;
+            }
+
+            .youtube-wrapper.flutuante {
+                right: 12px;
+                bottom: 12px;
+                width: min(300px, calc(100vw - 24px));
+            }
+
+            .video-slot {
+                padding: 10px;
+                border-radius: 20px;
+            }
         }
 
         .trilha-capitulos {
@@ -821,7 +1288,8 @@
             <button class="btn-hamburger" onclick="abrirDrawer()" title="Menu">☰</button>
         </div>
         <div class="brand-title" onclick="mostrarListaLivros()">
-            BEN & NIC
+            <img src="banner.png" alt="Logo BEN & NIC" class="brand-logo-scroll">
+            <span>BEN & NIC</span>
         </div>
         <div class="nav-actions">
             <select id="selectLivroNav" class="select-livro-nav" onchange="selecionarLivroPeloMenu(this.value)">
@@ -852,6 +1320,15 @@
                 <button class="btn-tema" onclick="mudarTema('escuro')" id="btn-tema-escuro">Escuro</button>
             </div>
         </div>
+
+        <div class="secao-temas">
+            <h4>Posição do Vídeo:</h4>
+            <div class="grid-video-pref">
+                <button type="button" class="btn-tema" data-modo-btn="acima" onclick="definirModoVideo('acima'); fecharDrawer();">⬆ Fixado acima da música</button>
+                <button type="button" class="btn-tema" data-modo-btn="lateral" onclick="definirModoVideo('lateral'); fecharDrawer();">➡ Fixado na direita</button>
+                <button type="button" class="btn-tema" data-modo-btn="flutuante" onclick="definirModoVideo('flutuante'); fecharDrawer();">🗗 Flutuante ao rolar</button>
+            </div>
+        </div>
     </div>
 
     <main class="container">
@@ -874,8 +1351,11 @@
         let db = null;
         let dadosMusicas = [];
         let dadosLivros = [];
-        let videoFixadoNoConteudo = false; 
-        let videoExpandido = false;
+        const STORAGE_KEY_VIDEO_MODO = 'cantinho_video_modo';
+        const MODOS_VIDEO_VALIDOS = ['acima', 'lateral', 'flutuante'];
+        let modoVideoPreferido = 'lateral';
+        let flutuanteFechadoNestaMusica = false;
+        let videoSlotObserver = null;
         let termoBuscaAtual = "";
 
         function escapeHtml(string) {
@@ -924,6 +1404,108 @@
 
         carregarTemaSalvo();
 
+        function atualizarOffsetSticky() {
+            const navbar = document.querySelector('.top-navbar');
+            const altura = navbar ? Math.ceil(navbar.getBoundingClientRect().height) : 64;
+            document.documentElement.style.setProperty('--sticky-top', `${altura + 12}px`);
+        }
+
+        function obterOffsetStickyPx() {
+            const valor = getComputedStyle(document.documentElement).getPropertyValue('--sticky-top');
+            const num = parseFloat(valor);
+            return Number.isFinite(num) ? num : 78;
+        }
+
+        function carregarModoVideoSalvo() {
+            let salvo = null;
+            try {
+                salvo = localStorage.getItem(STORAGE_KEY_VIDEO_MODO);
+            } catch (e) {}
+            modoVideoPreferido = MODOS_VIDEO_VALIDOS.includes(salvo) ? salvo : 'lateral';
+            atualizarBotoesModoVideo();
+        }
+
+        function atualizarBotoesModoVideo() {
+            document.querySelectorAll('[data-modo-btn]').forEach(btn => {
+                const modoBtn = btn.getAttribute('data-modo-btn');
+                const ativo = modoBtn === modoVideoPreferido;
+                btn.classList.toggle('ativo-modo', btn.classList.contains('btn-acao-video') && ativo);
+                btn.classList.toggle('ativo-tema', btn.classList.contains('btn-tema') && ativo);
+                btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+            });
+        }
+
+        function definirModoVideo(novoModo, mostrarFeedback = true) {
+            if (!MODOS_VIDEO_VALIDOS.includes(novoModo)) return;
+
+            modoVideoPreferido = novoModo;
+            flutuanteFechadoNestaMusica = false;
+            try {
+                localStorage.setItem(STORAGE_KEY_VIDEO_MODO, novoModo);
+            } catch (e) {}
+
+            const grid = document.getElementById('gridLeitura');
+            const slot = document.getElementById('videoSlot');
+            const wrapper = document.getElementById('youtubeWrapper');
+
+            if (grid) {
+                grid.setAttribute('data-video-modo', novoModo);
+            }
+
+            if (novoModo !== 'flutuante') {
+                if (wrapper) wrapper.classList.remove('flutuante');
+                if (slot) slot.classList.remove('esta-flutuando');
+            }
+
+            atualizarBotoesModoVideo();
+            atualizarOffsetSticky();
+
+            if (slot) {
+                requestAnimationFrame(() => {
+                    atualizarAlturaVideoSlot();
+                    atualizarEstadoScrollVideo();
+                });
+            }
+
+            if (mostrarFeedback) {
+                const mensagens = {
+                    acima: 'Vídeo fixado acima da música (preferência salva)!',
+                    lateral: 'Vídeo fixado na direita, sobre os capítulos (preferência salva)!',
+                    flutuante: 'Vídeo flutuante ao rolar (preferência salva)!'
+                };
+                mostrarToast(mensagens[novoModo]);
+            }
+        }
+
+        function atualizarLogoNavbarScroll() {
+            const navbar = document.querySelector('.top-navbar');
+            const banner = document.querySelector('.topo-criancas-banner');
+            if (!navbar || !banner) return;
+
+            const bannerSaiuDaTela = banner.getBoundingClientRect().bottom <= 10;
+            const mudouEstado = navbar.classList.contains('scrolled') !== bannerSaiuDaTela;
+            navbar.classList.toggle('scrolled', bannerSaiuDaTela);
+
+            if (mudouEstado) {
+                requestAnimationFrame(atualizarOffsetSticky);
+            }
+        }
+
+        carregarModoVideoSalvo();
+        window.addEventListener('scroll', atualizarLogoNavbarScroll, { passive: true });
+        window.addEventListener('resize', () => {
+            atualizarLogoNavbarScroll();
+            atualizarOffsetSticky();
+            atualizarAlturaVideoSlot();
+            atualizarEstadoScrollVideo();
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarLogoNavbarScroll();
+            atualizarOffsetSticky();
+        });
+        atualizarLogoNavbarScroll();
+        atualizarOffsetSticky();
+
         function compartilharHistoria(titulo, livroId = null, capNum = null) {
             let urlCompartilhar = window.location.origin + window.location.pathname;
             if (livroId && capNum) {
@@ -961,7 +1543,7 @@
         initSqlJs({
             locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
         }).then(SQL => {
-            fetch('db.db')
+            fetch('db.db?v=1')
                 .then(response => {
                     if (!response.ok) throw new Error("Não foi possível encontrar o arquivo db.db!");
                     return response.arrayBuffer();
@@ -1089,80 +1671,106 @@
             return (match && match[2].length === 11) ? match[2] : null;
         }
 
-        function configurarScrollVideo() {
+        function limparMonitoramentoVideo() {
+            window.removeEventListener('scroll', atualizarEstadoScrollVideo);
+            if (videoSlotObserver) {
+                videoSlotObserver.disconnect();
+                videoSlotObserver = null;
+            }
+        }
+
+        function atualizarAlturaVideoSlot() {
+            const grid = document.getElementById('gridLeitura');
+            const slot = document.getElementById('videoSlot');
+            if (!grid || !slot) return;
+            // Mantém a altura reservada enquanto o vídeo está flutuando para evitar salto na lista de capítulos
+            if (slot.classList.contains('esta-flutuando')) return;
+            // Desconta a faixa do título visível apenas quando fixado, evitando salto ao rolar
+            const tituloFixado = slot.querySelector('.video-titulo-fixado');
+            let alturaTitulo = 0;
+            if (tituloFixado && slot.classList.contains('is-stuck')) {
+                const estiloTitulo = getComputedStyle(tituloFixado);
+                alturaTitulo = Math.ceil(
+                    tituloFixado.getBoundingClientRect().height + (parseFloat(estiloTitulo.marginTop) || 0)
+                );
+            }
+            const altura = Math.ceil(slot.getBoundingClientRect().height) - alturaTitulo;
+            if (altura > 0) {
+                grid.style.setProperty('--video-slot-h', `${altura}px`);
+            }
+        }
+
+        function atualizarEstadoScrollVideo() {
+            const slot = document.getElementById('videoSlot');
             const wrapper = document.getElementById('youtubeWrapper');
-            if (!wrapper) return;
+            if (!slot || !wrapper) return;
 
-            window.onscroll = function() {
-                // Se o vídeo estiver expandido no conteúdo ou fixado, não flutua ao rolar
-                if (videoFixadoNoConteudo || videoExpandido) return;
+            const stickyTop = obterOffsetStickyPx();
+            const slotTop = slot.getBoundingClientRect().top;
 
-                if (window.scrollY > 250) {
-                    wrapper.classList.add('flutuante');
-                    wrapper.classList.remove('fixo-relative');
+            if (modoVideoPreferido === 'flutuante') {
+                slot.classList.remove('is-stuck');
+                const deveFlutuar = !flutuanteFechadoNestaMusica && window.scrollY > 80 && slotTop < stickyTop - 16;
+
+                if (deveFlutuar) {
+                    if (!slot.classList.contains('esta-flutuando')) {
+                        atualizarAlturaVideoSlot();
+                        slot.classList.add('esta-flutuando');
+                        wrapper.classList.add('flutuante');
+                    }
                 } else {
+                    if (slot.classList.contains('esta-flutuando') || wrapper.classList.contains('flutuante')) {
+                        wrapper.classList.remove('flutuante');
+                        slot.classList.remove('esta-flutuando');
+                        requestAnimationFrame(atualizarAlturaVideoSlot);
+                    }
+                }
+            } else {
+                // Modos 'acima' e 'lateral' usam position: sticky puro via CSS
+                if (wrapper.classList.contains('flutuante')) {
                     wrapper.classList.remove('flutuante');
                 }
-            };
+                if (slot.classList.contains('esta-flutuando')) {
+                    slot.classList.remove('esta-flutuando');
+                }
+                const preso = window.scrollY > 20 && slotTop <= stickyTop + 2;
+                slot.classList.toggle('is-stuck', preso);
+            }
+        }
+
+        function configurarScrollVideo() {
+            limparMonitoramentoVideo();
+            const slot = document.getElementById('videoSlot');
+            if (!slot) return;
+
+            atualizarOffsetSticky();
+            atualizarAlturaVideoSlot();
+            atualizarEstadoScrollVideo();
+
+            window.addEventListener('scroll', atualizarEstadoScrollVideo, { passive: true });
+
+            if (typeof ResizeObserver !== 'undefined') {
+                videoSlotObserver = new ResizeObserver(() => {
+                    atualizarAlturaVideoSlot();
+                });
+                videoSlotObserver.observe(slot);
+            }
         }
 
         function fecharVideoFlutuante() {
-            if (videoExpandido) {
-                alternarExpandirVideo();
-                return;
-            }
-            videoFixadoNoConteudo = true;
+            flutuanteFechadoNestaMusica = true;
+            const slot = document.getElementById('videoSlot');
             const wrapper = document.getElementById('youtubeWrapper');
-            if (wrapper) {
-                wrapper.classList.remove('flutuante');
-                wrapper.classList.add('fixo-relative');
-            }
-        }
-
-        function reativarFlutuante() {
-            if (videoExpandido) {
-                alternarExpandirVideo();
-            }
-            videoFixadoNoConteudo = false;
-            const wrapper = document.getElementById('youtubeWrapper');
-            if (wrapper) {
-                wrapper.classList.remove('fixo-relative');
-                if (window.scrollY > 250) {
-                    wrapper.classList.add('flutuante');
-                }
-            }
-        }
-
-        // Mova fisicamente o wrapper do vídeo entre o card do conteúdo principal e o sidebar
-        function alternarExpandirVideo() {
-            videoExpandido = !videoExpandido;
-            const wrapper = document.getElementById('youtubeWrapper');
-            const slotMain = document.getElementById('slotVideoExpandido');
-            const slotSidebar = document.getElementById('slotVideoSidebar');
-
-            if (!wrapper || !slotMain || !slotSidebar) return;
-
-            if (videoExpandido) {
-                // Move para o slot no conteúdo principal (fica grande sobre a letra)
-                slotMain.appendChild(wrapper);
-                wrapper.classList.remove('flutuante');
-            } else {
-                // Retorna para a barra lateral
-                slotSidebar.prepend(wrapper);
-            }
-            
-            atualizarTextoBotaoExpandir();
-        }
-
-        function atualizarTextoBotaoExpandir() {
-            const btn = document.getElementById('btnExpandirTexto');
-            if (btn) {
-                btn.innerText = videoExpandido ? "_ Minimizar Vídeo" : "⛶ Expandir Vídeo";
-            }
+            if (wrapper) wrapper.classList.remove('flutuante');
+            if (slot) slot.classList.remove('esta-flutuando');
+            requestAnimationFrame(() => {
+                atualizarAlturaVideoSlot();
+                atualizarEstadoScrollVideo();
+            });
         }
 
         function mostrarListaLivros(atualizarUrl = true) {
-            window.onscroll = null;
+            limparMonitoramentoVideo();
             termoBuscaAtual = "";
             document.getElementById('inputBusca').value = "";
             if (atualizarUrl) atualizarUrlParams();
@@ -1171,27 +1779,29 @@
             
             if (dadosLivros.length === 0) {
                 html += `<div class="card-conteudo card-centro"><p>Nenhum livro cadastrado no banco.</p></div>`;
-            }
-
-            dadosLivros.forEach(livro => {
-                const desc = escapeHtml(livro.descricao);
-                const descSegura = desc.replace(/'/g, "\\'");
-                html += `
-                    <div class="card-conteudo card-centro">
-                        <h3 class="titulo-destaque-livro">${desc}</h3>
-                        <div class="grid-botoes-flex">
-                            <button class="btn btn-verde" onclick="mostrarCapitulos(${livro.id})">Abrir Livro</button>
-                            <button class="btn-compartilhar" onclick="compartilharHistoria('${descSegura}', ${livro.id})">Compartilhar</button>
+            } else {
+                html += `<div class="grid-livros">`;
+                dadosLivros.forEach(livro => {
+                    const desc = escapeHtml(livro.descricao);
+                    const descSegura = desc.replace(/'/g, "\\'");
+                    html += `
+                        <div class="card-conteudo card-centro">
+                            <h3 class="titulo-destaque-livro titulo-clicavel" role="button" tabindex="0" onclick="mostrarCapitulos(${livro.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mostrarCapitulos(${livro.id});}">${desc}</h3>
+                            <div class="grid-botoes-flex">
+                                <button class="btn btn-verde" onclick="mostrarCapitulos(${livro.id})">Abrir Livro</button>
+                                <button class="btn-compartilhar" onclick="compartilharHistoria('${descSegura}', ${livro.id})">Compartilhar</button>
+                            </div>
                         </div>
-                    </div>
-                `;
-            });
+                    `;
+                });
+                html += `</div>`;
+            }
 
             document.getElementById('app').innerHTML = html;
         }
 
         function mostrarCapitulos(livroId, atualizarUrl = true) {
-            window.onscroll = null;
+            limparMonitoramentoVideo();
             if (atualizarUrl) atualizarUrlParams(livroId);
 
             const livroAtual = dadosLivros.find(l => l.id === livroId);
@@ -1210,14 +1820,16 @@
             if (musicasDoLivro.length === 0) {
                 html += `<p style="text-align: center; font-size: 1.2rem; opacity: 0.8;">Nenhum capítulo cadastrado neste livro ainda.</p>`;
             } else {
+                html += `<div class="grid-capitulos-lista">`;
                 musicasDoLivro.forEach(m => {
                     html += `
                         <div class="item-lista">
-                            <span>${escapeHtml(m.titulo)}</span>
-                            <button class="btn btn-verde" style="padding: 10px 22px; font-size: 1rem;" onclick="abrirMusica(${m.id})">Ler / Ver</button>
+                            <span class="titulo-clicavel" role="button" tabindex="0" onclick="abrirMusica(${m.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirMusica(${m.id});}">${escapeHtml(m.titulo)}</span>
+                            <button class="btn btn-verde" style="padding: 10px 22px; font-size: 1rem; flex-shrink: 0;" onclick="abrirMusica(${m.id})">Ler / Ver</button>
                         </div>
                     `;
                 });
+                html += `</div>`;
             }
 
             html += `</div>`;
@@ -1225,8 +1837,8 @@
         }
 
         function abrirMusica(id, atualizarUrl = true) {
-            videoFixadoNoConteudo = false;
-            videoExpandido = false;
+            limparMonitoramentoVideo();
+            flutuanteFechadoNestaMusica = false;
             const m = dadosMusicas.find(item => item.id === id);
             if (!m) return;
 
@@ -1238,18 +1850,32 @@
             const idAnterior = indiceAtual > 0 ? capitulosDoLivro[indiceAtual - 1].id : null;
             const idProximo = indiceAtual < capitulosDoLivro.length - 1 ? capitulosDoLivro[indiceAtual + 1].id : null;
 
+            const tituloEscapado = escapeHtml(m.titulo);
+            const tituloDestaque = highlightText(m.titulo, termoBuscaAtual);
+            const conteudoDestaque = highlightText(m.conteudo, termoBuscaAtual);
+            const tituloEscapadoSeguro = tituloEscapado.replace(/'/g, "\\'");
+
             let widgetYoutube = "";
             const ytId = obterIdYoutube(m.url);
+            const classeSemVideo = ytId ? "" : "sem-video";
             if (ytId) {
                 widgetYoutube = `
-                    <div class="youtube-wrapper" id="youtubeWrapper">
-                        <button class="btn-fechar-video" onclick="fecharVideoFlutuante()" title="Minimizar / Voltar">✕</button>
-                        <div class="youtube-container">
-                            <iframe src="https://www.youtube.com/embed/${ytId}" title="Vídeo do YouTube" allowfullscreen></iframe>
+                    <div class="video-slot" id="videoSlot">
+                        <div class="video-placeholder-flutuante">
+                            <span>Vídeo flutuando no canto</span>
+                            <button type="button" class="btn-acao-video" onclick="fecharVideoFlutuante()">↩ Voltar para cá</button>
                         </div>
-                        <div class="acoes-video-container">
-                            <button class="btn-acao-video" id="btnExpandirTexto" onclick="alternarExpandirVideo()">⛶ Expandir Vídeo</button>
-                            <button class="btn-acao-video btn-ativar-flutuante" onclick="reativarFlutuante()">- Tornar Flutuante</button>
+                        <div class="youtube-wrapper" id="youtubeWrapper">
+                            <button type="button" class="btn-fechar-video" onclick="fecharVideoFlutuante()" title="Voltar vídeo para o lugar">✕</button>
+                            <div class="youtube-container">
+                                <iframe src="https://www.youtube.com/embed/${ytId}" title="Vídeo do YouTube" allowfullscreen></iframe>
+                            </div>
+                            <div class="video-titulo-fixado" title="${tituloEscapado}">${tituloEscapado}</div>
+                            <div class="acoes-video-container" role="group" aria-label="Posição do vídeo">
+                                <button type="button" class="btn-acao-video" data-modo-btn="acima" onclick="definirModoVideo('acima')" title="Fixar vídeo no meio, acima da música">⬆ Acima</button>
+                                <button type="button" class="btn-acao-video" data-modo-btn="lateral" onclick="definirModoVideo('lateral')" title="Fixar vídeo na direita, sobre os outros capítulos">➡ Direita</button>
+                                <button type="button" class="btn-acao-video" data-modo-btn="flutuante" onclick="definirModoVideo('flutuante')" title="Deixar vídeo flutuante ao rolar">🗗 Flutuante</button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1266,22 +1892,17 @@
                 `;
             });
 
-            const tituloDestaque = highlightText(m.titulo, termoBuscaAtual);
-            const conteudoDestaque = highlightText(m.conteudo, termoBuscaAtual);
-            const tituloEscapadoSeguro = escapeHtml(m.titulo).replace(/'/g, "\\'");
-
             let html = `
                 <div class="barra-top-acoes">
                     <button class="btn btn-voltar" onclick="mostrarCapitulos(${m.livro_id})">⬅ Voltar aos Capítulos</button>
                     <button class="btn-compartilhar" onclick="compartilharHistoria('${tituloEscapadoSeguro}', ${m.livro_id}, ${m.capitulo})">Compartilhar</button>
                 </div>
                 
-                <div class="grid-leitura">
-                    <div class="card-conteudo">
+                <div class="grid-leitura ${classeSemVideo}" id="gridLeitura" data-video-modo="${modoVideoPreferido}">
+                    ${widgetYoutube}
+
+                    <div class="card-conteudo" id="cardMusica">
                         <h2 style="font-size: 2.2rem; margin-bottom: 20px;">${tituloDestaque}</h2>
-                        
-                        <!-- SLOT ONDE O VÍDEO É MOVIDO QUANDO O USUÁRIO CLICA EM EXPANDIR -->
-                        <div id="slotVideoExpandido"></div>
 
                         <div class="letra-caixa">
                             <pre class="letra-formatada">${conteudoDestaque}</pre>
@@ -1297,29 +1918,25 @@
                         </div>
                     </div>
 
-                    <div class="sidebar-leitura" id="sidebarLeitura">
-                        <!-- SLOT PADRÃO DO VÍDEO NA BARRA LATERAL -->
-                        <div id="slotVideoSidebar">
-                            ${widgetYoutube}
-                        </div>
-
-                        <div class="trilha-capitulos">
-                            <h4>Outros Capítulos:</h4>
-                            <div class="botoes-capitulos-grid">
-                                ${botoesRapidosHtml}
-                            </div>
+                    <div class="trilha-capitulos" id="trilhaCapitulos">
+                        <h4>Outros Capítulos:</h4>
+                        <div class="botoes-capitulos-grid">
+                            ${botoesRapidosHtml}
                         </div>
                     </div>
                 </div>
             `;
 
             document.getElementById('app').innerHTML = html;
+            atualizarBotoesModoVideo();
             window.scrollTo(0, 0);
-            setTimeout(configurarScrollVideo, 100);
+            requestAnimationFrame(() => {
+                requestAnimationFrame(configurarScrollVideo);
+            });
         }
 
         function filtrarMusicas() {
-            window.onscroll = null;
+            limparMonitoramentoVideo();
             const termo = document.getElementById('inputBusca').value.trim();
             termoBuscaAtual = termo; 
             const appDiv = document.getElementById('app');
@@ -1358,12 +1975,18 @@
                     html += `
                         <div class="card-conteudo card-busca-item">
                             <div>
-                                <h3 style="margin-bottom: 8px; font-size: 1.5rem;">${tituloComHighlight}</h3>
+                                <h3 class="titulo-clicavel" style="margin-bottom: 8px; font-size: 1.5rem;" role="button" tabindex="0" onclick="abrirMusica(${m.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirMusica(${m.id});}">${tituloComHighlight}</h3>
                                 <p style="font-size: 1.1rem; margin: 0; opacity: 0.8;">${previewComHighlight}</p>
                             </div>
-                            <div style="display: flex; gap: 10px;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
                                 <button class="btn btn-verde" style="padding: 10px 22px;" onclick="abrirMusica(${m.id})">Ver</button>
-                                <button class="btn-compartilhar" style="padding: 10px 18px;" onclick="compartilharHistoria('${tituloEscapadoSeguro}', ${m.livro_id}, ${m.capitulo})">🔗</button>
+                                <button class="btn-compartilhar btn-compartilhar-icone" aria-label="Compartilhar" title="Compartilhar" onclick="compartilharHistoria('${tituloEscapadoSeguro}', ${m.livro_id}, ${m.capitulo})">
+                                    <svg class="icone-compartilhar" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
                     `;
